@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Simulador Prestamo Frances</title>
+</head>
+<body> 
+  <style>
+  body {
+  background-color: #e5efff;
+  }
+</style>
+<h2 style="text-align:center;">Simulador Prestamo</h2>
+<p style="text-align:center;">Calcula tu cuota y el plan de amortización de tu préstamo.</p>
+<div class="inputs">
+  <style>
+  .inputs {
+    width: 300px;
+    margin: 0 auto;
+    padding: 20px;
+  background-color: #fcfcfc;
+  }
+  </style>
+  <h3>Introduce los datos del préstamo:</h3>
+  <p >Para continuar, rellene los campos con los valores numéricos permitidos.</p>
+  <p >-Capital entre 100000 y 200000 €</p>
+  <p >-Años entre 1 y 30</p>
+  <p >-Euribor en %</p>
+  <p >-Bonificación entre 0.10 y 0.25</p>
+  
+  <label for="nominal">Capital (€):</label><br>
+  <input id="nominal" placeholder="Capital (€)"><br><br>
+  <label for="duracion">Años:</label><br>
+  <input id="duracion" placeholder="Años"><br><br>
+  <label for="euribor">Euribor (%):</label><br>
+  <input id="euribor" placeholder="Euribor (%)"><br><br>
+  <label for="bonificacion">Bonificación (%):</label><br>
+  <input id="bonificacion" placeholder="Bonificación (%)"><br><br>
+  <label for="tipoInteres">Tipo de interés:</label><br>
+  <select id="tipoInteres">
+  <option value="fijo">Fijo</option>
+  <option value="variable">Variable</option>
+  </select><br><br>
+  <label for="periodo">Periodo de pago:</label><br>
+  <select id="periodo">
+  <option value="mensual">Mensual</option>
+  <option value="trimestral">Trimestral</option>
+  <option value="anual">Anual</option>
+  <option value="semestral">Semestral</option>
+  </select><br><br> 
+  <button id="Calcular">Calcular</button>
+  <button id="Borrar">Borrar</button>
+</div>
+
+<div id="contenedorTabla">
+  <style>
+  .resultados {
+    width: 300px;
+    margin: 0 auto;
+    padding: 20px;
+  background-color: #fcfcfc;
+  }
+  </style>
+  <h3 style="text-align:center;">Resultados:</h3>
+</div>
+
+<script>
+document.getElementById("Calcular").onclick = function () {
+  calcularSimulador();
+};
+document.getElementById("Borrar").onclick = function () {
+  document.getElementById("nominal").value = "";
+  document.getElementById("duracion").value = "";
+  document.getElementById("euribor").value = "";
+  document.getElementById("bonificacion").value = "";
+  document.getElementById("contenedorTabla").innerHTML = "<h3>Resultados:</h3>";
+};
+
+
+
+function calcularSimulador() {
+//toma valor y confirmamos rangos correctos
+  //capital
+  let capital = parseFloat(document.getElementById("nominal").value);
+  if (capital < 100000 || capital > 200000) {
+  alert("Capital debe estar entre 100000 y 200000");
+  return;
+  }
+  //años
+  let años = parseInt(document.getElementById("duracion").value);
+  if (años <1 || años > 30) {
+    alert("Máximo valor son 30 años");
+    return;
+  }
+  //interes
+  let euribor = parseFloat(document.getElementById("euribor").value);
+  //bonificacion
+  let bonificacion = parseFloat(document.getElementById("bonificacion").value);
+  if (bonificacion < 0.10 || bonificacion > 0.25) {
+    alert("Bonificación debe estarentre 0.10 y 0.25");
+    return;
+  }
+  let interesFinal;
+  //interes tipo
+  let tipo = document.getElementById("tipoInteres").value;
+  if (tipo === "fijo") {
+  interesFinal = euribor + 1 - bonificacion;
+  } else {
+  interesFinal = euribor + 0.5 - bonificacion;
+  }
+  //periodo
+  let periodo = document.getElementById("periodo").value;
+  let pagosPorAño;
+  if (periodo === "mensual") pagosPorAño = 12;
+  if (periodo === "trimestral") pagosPorAño = 4;
+  if (periodo === "semestral") pagosPorAño = 2;
+  if (periodo === "anual") pagosPorAño = 1;
+  //let interesFinal = interes + euribor - bonificacion;
+  let interesPeriodo = interesFinal / 100 / pagosPorAño;
+  let totalPagos = años * pagosPorAño;
+  //cuota
+  let cuota = capital * (interesPeriodo * Math.pow(1 + interesPeriodo, totalPagos)) / (Math.pow(1 + interesPeriodo, totalPagos) - 1);
+  let gastosEstudio = 150;
+  let gastosAdmin = cuota * 0.001;
+  let costeTotal = (cuota * totalPagos) + gastosEstudio + (gastosAdmin * totalPagos);
+  
+// confirmar entradas correctas
+  if (isNaN(capital) || isNaN(años) || isNaN(euribor) || isNaN(bonificacion)) {
+    alert("Por favor,rellene los campos con valores numéricos permitidos.");
+    return;
+  }
+//tabla con result
+  let tablaHTML = `
+  <h3>Resultados prestamo a ${años} años con ${pagosPorAño} pagos por año, con tipo de periodo ${periodo}</h3>
+    <p>Cuota por periodo: ${cuota.toFixed(2)} €</p>
+    <p>Interés aplicado: ${interesFinal.toFixed(2)} %</p>
+    <p>Gastos estudio: 150 €</p>
+    <p>Gastos administración por cuota: ${gastosAdmin.toFixed(2)} €</p>
+    <p>Coste total del préstamo: ${costeTotal.toFixed(2)} €</p>
+
+    <table border="1" style="width:100%; text-align:center;">
+      <tr>
+        <th>Periodo</th>
+        <th>Cuota</th>
+        <th>Intereses</th>
+        <th>Amortización</th>
+        <th>Amortización acumulada</th>
+        <th>Capital restante</th>
+      </tr>
+  `;
+
+  let capitalRestante = capital;
+
+  for (let i = 1; i <= totalPagos; i++) {
+    let intereses = capitalRestante * interesPeriodo;
+    let amortizacion = cuota - intereses;
+    capitalRestante -= amortizacion;
+    let amortizacionAcumulada = capital - capitalRestante;
+
+    if (capitalRestante < 0) capitalRestante = 0;
+
+    tablaHTML += `
+      <tr>
+        <td>${i}</td>
+        <td>${cuota.toFixed(2)}</td>
+        <td>${intereses.toFixed(2)}</td>
+        <td>${amortizacion.toFixed(2)}</td>
+        <td>${amortizacionAcumulada.toFixed(2)}</td>
+        <td>${capitalRestante.toFixed(2)}</td>
+      </tr>
+    `;
+  }
+
+  tablaHTML += "</table>";
+  document.getElementById("contenedorTabla").innerHTML = tablaHTML;
+}
+</script>
+
+</body>
+</html>
